@@ -1,0 +1,4 @@
+# Installed into vendor/ at plugin install time.
+# Home Assistant WebSocket client. The core image carries a websockets copy
+# through uvicorn[standard]; this makes the dependency explicit.
+websockets>=13,<18
