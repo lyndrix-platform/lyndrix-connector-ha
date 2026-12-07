@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an diesem Plugin. Das Format folgt
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
+### Behoben
+- Antwortet unter der Adresse etwas, das kein HTTP spricht (oder bricht die Antwort ab), endet ein Abruf von Bild oder
+  Zustand jetzt als „nicht erreichbar“ statt als interner Fehler.
+
 ## [0.1.0] - 2026-12-07
 
 Erste veröffentlichte Version. Braucht Extended Dashboards ab 0.2.0 und Lyndrix-Core ab 1.13.0.

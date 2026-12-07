@@ -4,7 +4,7 @@
 
 Das Plugin braucht Extended Dashboards (`lyndrix.plugin.extended_dashboards`, ab 0.2.0) und Core 1.13.0 oder neuer.
 Installiere es wie jedes Lyndrix-Plugin über die Plugin-Verwaltung (Repository
-`https://github.com/lyndrix-platform/lyndrix-connector-ha`, Release-Tag `v0.1.0`) und aktiviere es. Nach der
+`https://github.com/lyndrix-platform/lyndrix-connector-ha`, Release-Tag `v0.1.1`) und aktiviere es. Nach der
 Installation ist es **nicht** automatisch aktiv (`auto_enable_on_install=False`): Es braucht erst einen Zugang.
 
 Ohne den Host lädt der Core das Plugin nicht (die Abhängigkeit ist im Manifest eingetragen). Läuft es, aber der Host

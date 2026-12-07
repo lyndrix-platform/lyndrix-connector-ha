@@ -8,7 +8,7 @@ die Routen dieses Plugins.
 | | |
 |---|---|
 | Plugin-ID | `lyndrix.connector.ha` (Konnektor-Name `ha`, Entities in Dashboards: `ha/light.kueche`) |
-| Version | 0.1.0 (siehe [Stand und Grenzen](#stand-und-grenzen)) |
+| Version | 0.1.1 (siehe [Stand und Grenzen](#stand-und-grenzen)) |
 | API | `/api/plugins/lyndrix.connector.ha/accounts…` |
 | Core | ab 1.13.0 (Plugin-API 1.15), Platzierung `any` |
 | Abhängigkeit | Extended Dashboards `>=0.2.0` (der Core lädt das Plugin erst, wenn der Host aktiv ist) |

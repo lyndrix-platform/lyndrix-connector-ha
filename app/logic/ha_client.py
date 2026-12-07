@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import http.client
 import inspect
 import json
 import logging
@@ -315,7 +316,8 @@ def _rest_get(url: str, token: str, verify_tls: bool, timeout: float, max_bytes:
             return RestReply(response.status, response.headers.get("Content-Type", ""), body)
     except urllib.error.HTTPError as exc:
         return RestReply(exc.code, "", b"")
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError):
+        # HTTPException: something answered that does not speak HTTP (or cut the answer short).
         raise Unreachable("Home Assistant is not reachable") from None
 
 

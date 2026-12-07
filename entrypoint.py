@@ -53,7 +53,7 @@ manifest = ModuleManifest(
     # statically from this file (identity check, recorded version).
     id="lyndrix.connector.ha",
     name="Home Assistant Connector",
-    version="0.1.0",
+    version="0.1.1",
     description=(
         "Delivers Home Assistant states to Extended Dashboards and runs a fixed list of actions there. "
         "Accounts (address and long-lived token) are managed from the dashboards' account page."
