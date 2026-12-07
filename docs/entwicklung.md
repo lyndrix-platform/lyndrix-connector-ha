@@ -41,7 +41,8 @@ in `tests/core_stub.py`.
 
 Die Tests laufen gegen die Gegenstelle. Zusätzlich gab es einen einmaligen, rein lesenden Lauf gegen eine echte
 Instanz (Skript nicht im Repository). Er hat die als „live bestätigt“ markierten Zeilen belegt und zwei Fehler
-aufgedeckt (siehe CHANGELOG). **Nicht** geprüft sind alle schreibenden Pfade und ein laufender Core.
+aufgedeckt. **Nicht** geprüft sind die schreibenden Pfade gegen ein echtes Home Assistant. In einem laufenden Core 1.13
+(eine Instanz und zwei Instanzen hinter einem Verteiler) lief der Konnektor gegen die nachgebaute Gegenstelle.
 
 | Was | Woher die Form bekannt ist |
 |---|---|
@@ -58,7 +59,7 @@ aufgedeckt (siehe CHANGELOG). **Nicht** geprüft sind alle schreibenden Pfade un
 | `call_service` mit `return_response` für `calendar.get_events` und `todo.get_items` | live bestätigt (`result.response.<entity>.events` / `.items`) |
 | `subscribe_entities`-Diffs (`c` mit `+`) | live bestätigt; `-` und `r` nur aus dem alten Client |
 | Schreibende Pfade (`call_service` für Aktionen) | **nicht geprüft, bewusst**: Home Assistant wird beim Testen nicht verändert |
-| `ModuleContext`: `aget_secret`, `aset_secret` (Löschen = leerer Text), `aget_all_settings`, `emit(cluster=True)` | Host-Plugin (`sources.py`) und Core-Quelltext 1.13 gelesen, nicht in einem laufenden Core ausprobiert |
+| `ModuleContext`: `aget_secret`, `aset_secret` (Löschen = leerer Text), `aget_all_settings`, `emit(cluster=True)` | in einem laufenden Core 1.13 bestätigt (Zugang überlebt einen Neustart, Änderung erreicht die zweite Instanz) |
 
 Vor dem ersten Einsatz also: einen Zugang mit **Testen** prüfen, ein Dashboard mit einer Lampe, einem Sensor und
 einem Kalender, und `registries` mit einem Administrator-Benutzer.

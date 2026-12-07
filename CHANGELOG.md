@@ -5,17 +5,9 @@ Alle nennenswerten Änderungen an diesem Plugin. Das Format folgt
 
 ## [Unreleased]
 
-### Behoben
-- `registries`: Deaktivierte Entities und Domains, die keine Karte anzeigen kann, werden jetzt **vor** der Obergrenze
-  entfernt. In einer echten Registry (rund 2900 Einträge) waren sie ein großer Teil und verdrängten brauchbare
-  Entities; die Obergrenze steigt auf 3000.
-- Ergebnisse über dem Größenbudget des Hosts werden anteilig gekürzt statt halbiert.
-- `todo`: offene Einträge stehen vor den erledigten, die Obergrenze (200) schneidet erledigte ab.
+## [0.1.0] - 2026-12-07
 
-### Geändert
-- Dokumentation: Was ein rein lesender Lauf gegen eine echte Home-Assistant-Instanz bestätigt hat und was nicht.
-
-## [0.1.0]
+Erste veröffentlichte Version. Braucht Extended Dashboards ab 0.2.0 und Lyndrix-Core ab 1.13.0.
 
 ### Hinzugefügt
 - Konnektor `ha` für Extended Dashboards: `hello` mit Domains, Fähigkeiten (`state`, `actions`, `history`,

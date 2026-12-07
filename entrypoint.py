@@ -65,7 +65,7 @@ manifest = ModuleManifest(
     tags=["home-assistant", "dashboard"],
     min_core_version="1.13.0",
     # The host declares the contract; without it this plugin loads and stays idle.
-    dependencies=[{"id": HOST_PLUGIN_ID, "version_constraint": ">=0.1.0"}],
+    dependencies=[{"id": HOST_PLUGIN_ID, "version_constraint": ">=0.2.0"}],
     # Needs an account (address + token) before it does anything.
     auto_enable_on_install=False,
     repo_url="https://github.com/lyndrix-platform/lyndrix-connector-ha",
