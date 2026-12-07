@@ -190,9 +190,13 @@ class HAConnector:
             try:
                 records = await self._accounts.records()
             except Exception as exc:
-                log.warning(f"reading the accounts failed ({type(exc).__name__})")
                 if first:
+                    # Expected on the very first start: the table is created on db:connected, which may
+                    # come a moment later. The empty list goes out now, the real one after ``init_db``.
+                    log.info(f"accounts not readable yet ({type(exc).__name__}) - announcing none for now")
                     self._emit_accounts()
+                else:
+                    log.warning(f"reading the accounts failed ({type(exc).__name__})")
                 return
             fresh = {record.id: record for record in records}
             for gone in [a for a in self._links if a not in fresh]:
