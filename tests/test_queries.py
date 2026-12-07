@@ -346,3 +346,49 @@ async def test_two_requests_in_parallel_share_the_connection(stack, ha):
 
 def test_the_fake_is_a_real_class():
     assert FakeHA().tokens
+
+
+# ── findings of the live run against a real instance (shapes only; all offline here) ──
+
+
+async def test_registries_drop_disabled_and_undisplayable_entities_before_the_cap(stack, ha):
+    """A real registry is mostly entities no card can show (update, number, button …) or that are disabled; the cap
+    must apply to what is left."""
+    ha.registries["entity"] = (
+        [{"entity_id": f"update.u{i}", "platform": "x"} for i in range(2000)]
+        + [{"entity_id": f"light.off{i}", "disabled_by": "integration", "platform": "x"} for i in range(2000)]
+        + [{"entity_id": f"light.l{i}", "platform": "x"} for i in range(40)]
+    )
+    reply = await ask(stack, "registries", {})
+    assert reply["ok"] is True and reply["result"]["truncated"] is False
+    assert [e["entity_id"] for e in reply["result"]["entities"]] == [f"light.l{i}" for i in range(40)]
+
+
+async def test_a_registry_slightly_over_budget_keeps_most_of_its_entities(stack, ha):
+    ha.registries["entity"] = [
+        {"entity_id": f"sensor.s{i}", "name": "n" * 100, "device_id": "d" * 32, "area_id": "a" * 20, "platform": "p"}
+        for i in range(2900)
+    ]
+    reply = await ask(stack, "registries", {})
+    assert reply["ok"] is True and reply["result"]["truncated"] is True
+    assert len(reply["result"]["entities"]) > 1800, "trimmed in proportion, not halved"
+    assert len(json.dumps(reply["result"])) <= 512 * 1024
+
+
+def test_fit_keeps_most_of_a_list_that_is_a_little_too_long():
+    rows = [{"v": "x" * 100} for _ in range(5000)]  # about 540 kB against a 512 KiB budget
+    assert len(fit("history", rows)) > 4000
+
+
+async def test_todo_lists_open_items_first_and_cuts_finished_ones(stack, ha):
+    ha.todo_items["todo.shopping"] = [
+        {"summary": f"done {i}", "uid": f"d{i}", "status": "completed"} for i in range(250)
+    ]
+    ha.todo_items["todo.shopping"] += [
+        {"summary": f"open {i}", "uid": f"o{i}", "status": "needs_action"} for i in range(5)
+    ]
+    reply = await ask(stack, "todo", {"entity_id": "todo.shopping"})
+    items = reply["result"]
+    assert len(items) == 200
+    assert [i["uid"] for i in items[:5]] == [f"o{i}" for i in range(5)]
+    assert {i["status"] for i in items[5:]} == {"completed"}

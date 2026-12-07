@@ -33,14 +33,16 @@ Was der Benutzer können muss:
 | Zustände (`subscribe_entities`, `/api/states/…`) | Lesen der Entities | ja |
 | Aktionen (`call_service`) | Dienste der Positivliste aufrufen | ja |
 | `history`, `calendar`, `todo`, `image` | Verlauf, `calendar.get_events`, `todo.get_items`, `/api/image_proxy/…` | ja |
-| `registries` (Bereiche, Geräte, Entities für den Editor) | `config/area_registry/list` und Verwandte | **nein**, nur Administrator |
+| `registries` (Bereiche, Geräte, Entities für den Editor) | `config/area_registry/list` und Verwandte | **nicht geprüft** (siehe unten) |
 
 Hat der Benutzer in deiner Installation eingeschränkte Berechtigungen (Home Assistant kann Entities je Benutzer
 freigeben), dann sieht und schaltet der Konnektor nur diese. Das ist gewollt: So begrenzt du, was Dashboards
 überhaupt erreichen können.
 
-`registries` füllt den Entity-Wähler im Dashboard-Editor. Mit einem Nicht-Administrator antwortet es mit dem Fehler
-`forbidden`; die Dashboards selbst laufen trotzdem. Brauchst du den Wähler, lege dafür einen **zweiten Zugang** mit
+`registries` füllt den Entity-Wähler im Dashboard-Editor. Die Registry-Befehle sind in Home Assistant für
+Administratoren gedacht. Ein Testlauf gegen eine echte Instanz hat gezeigt, dass sie mit einem Token funktionieren; ob
+dieser Benutzer Administrator war, ließ sich schreibgeschützt nicht feststellen. Lehnt Home Assistant sie für deinen
+Benutzer ab, antwortet der Konnektor mit dem Fehler `forbidden`; die Dashboards selbst laufen trotzdem. Brauchst du den Wähler, lege dafür einen **zweiten Zugang** mit
 einem Administrator-Benutzer an und gib ihn nur der Gruppe, die Dashboards bearbeitet (siehe [Zugänge](zugaenge.md)).
 
 ## 3. Langlebiges Zugriffstoken erstellen

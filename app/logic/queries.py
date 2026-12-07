@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from ..model import limits
+from ..model.actions import DOMAINS
 from ..model.states import epoch, state_string
 from . import ha_client
 from .ha_client import HAError, HASession
@@ -256,9 +257,9 @@ async def _todo(session: HASession, query: ParsedQuery) -> list[dict[str, Any]]:
         if raw.get("description"):
             item["description"] = _clip(raw["description"], 500)
         items.append(item)
-        if len(items) >= limits.MAX_TODO_ITEMS:
-            break
-    return items
+    # Open items first: a long list of finished ones must not push the ones still to do out of the cap.
+    items.sort(key=lambda item: item["status"] == "completed")
+    return items[: limits.MAX_TODO_ITEMS]
 
 
 # ── registries ───────────────────────────────────────────────────────────────
@@ -274,9 +275,18 @@ async def _registries(session: HASession) -> dict[str, Any]:
     devices, devices_cut = _list(
         await session.command({"type": "config/device_registry/list"}), limits.MAX_REGISTRY_DEVICES
     )
-    entities, entities_cut = _list(
-        await session.command({"type": "config/entity_registry/list"}), limits.MAX_REGISTRY_ENTITIES
-    )
+    # Disabled entities and domains no dashboard card can show are dropped *before* the cap: on a real instance
+    # they are a large share of the registry and would otherwise push usable entities out of it.
+    raw_entities = await session.command({"type": "config/entity_registry/list"})
+    usable = [
+        e
+        for e in (raw_entities if isinstance(raw_entities, list) else [])
+        if isinstance(e, dict)
+        and limits.valid_entity_id(e.get("entity_id"))
+        and e["entity_id"].split(".", 1)[0] in DOMAINS
+        and not e.get("disabled_by")
+    ]
+    entities, entities_cut = _list(usable, limits.MAX_REGISTRY_ENTITIES)
     return {
         "areas": [{"id": _clip(a.get("area_id"), 100), "name": _clip(a.get("name"), 120)} for a in areas],
         "devices": [
@@ -296,7 +306,6 @@ async def _registries(session: HASession) -> dict[str, Any]:
                 "platform": _clip(e.get("platform"), 60),
             }
             for e in entities
-            if limits.valid_entity_id(e.get("entity_id")) and not e.get("disabled_by")
         ],
         "truncated": areas_cut or devices_cut or entities_cut,
     }
@@ -386,17 +395,25 @@ def fit(kind: str, result: Any) -> Any:
         if isinstance(result, list):
             if not result:
                 break
-            del result[len(result) // 2 :]
+            del result[_keep(len(result), result, kind) :]
         elif isinstance(result, dict):
             longest = max((v for v in result.values() if isinstance(v, list)), key=len, default=None)
             if not longest:
                 break
-            del longest[len(longest) // 2 :]
+            del longest[_keep(len(longest), result, kind) :]
             if "truncated" in result:
                 result["truncated"] = True
         else:
             break
     return result
+
+
+def _keep(length: int, result: Any, kind: str) -> int:
+    """How many rows of the longest list stay: in proportion to how far over budget the whole result is (with a
+    margin), at least one row fewer than before. Halving would throw away half of a result that is 5 % too big."""
+    budget = limits.MAX_STATES_RESULT_CHARS if kind == "states" else limits.MAX_RESULT_CHARS
+    over = max(_size(result) / budget, _nodes(result) / limits.MAX_RESULT_NODES, 1.0)
+    return min(length - 1, int(length / over * 0.95))
 
 
 def _size(value: Any) -> int:

@@ -5,6 +5,16 @@ Alle nennenswerten Änderungen an diesem Plugin. Das Format folgt
 
 ## [Unreleased]
 
+### Behoben
+- `registries`: Deaktivierte Entities und Domains, die keine Karte anzeigen kann, werden jetzt **vor** der Obergrenze
+  entfernt. In einer echten Registry (rund 2900 Einträge) waren sie ein großer Teil und verdrängten brauchbare
+  Entities; die Obergrenze steigt auf 3000.
+- Ergebnisse über dem Größenbudget des Hosts werden anteilig gekürzt statt halbiert.
+- `todo`: offene Einträge stehen vor den erledigten, die Obergrenze (200) schneidet erledigte ab.
+
+### Geändert
+- Dokumentation: Was ein rein lesender Lauf gegen eine echte Home-Assistant-Instanz bestätigt hat und was nicht.
+
 ## [0.1.0]
 
 ### Hinzugefügt

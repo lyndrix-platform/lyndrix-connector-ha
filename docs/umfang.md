@@ -40,9 +40,9 @@ sein, die die Entity anbietet; das prüft Home Assistant.
 |---|---|---|
 | `history` | `entity_id`, `from`, `to` (Epoch-Sekunden, höchstens 7 Tage) | `[{s, lc}]`, höchstens 5000 Punkte |
 | `calendar` | `entity_id` (`calendar.*`), `from`, `to` (höchstens 62 Tage) | `[{summary, start, end, all_day, location?, start_date?, end_date?}]`, `start`/`end` in Epoch-Sekunden; ganztägige Termine zählen ab 00:00 UTC und tragen das Datum zusätzlich in `start_date`/`end_date`; höchstens 500 Termine |
-| `todo` | `entity_id` (`todo.*`) | `[{summary, uid, status, due?, description?}]`, offene und erledigte, höchstens 200 |
+| `todo` | `entity_id` (`todo.*`) | `[{summary, uid, status, due?, description?}]`, offene und erledigte, **offene zuerst**, höchstens 200 |
 | `image` | `entity_id` (`image.*`) | `{content_type, data}`: PNG, JPEG, GIF oder WebP, base64, höchstens 2 MiB. Der Typ kommt aus den ersten Bytes, nicht aus Home Assistant. SVG und alles andere wird abgelehnt |
-| `registries` | – | `{areas, devices, entities, truncated}` (nur Kennungen und Namen; deaktivierte Entities fehlen) |
+| `registries` | – | `{areas, devices, entities, truncated}` (nur Kennungen und Namen). Entities nur aus den oben genannten Domains und ohne deaktivierte; höchstens 3000, und was über das Größenbudget des Hosts hinausgeht, wird anteilig am Ende abgeschnitten (`truncated: true`) |
 | `states` | `entity_ids` (1 bis 50) | `{states: {<entity_id>: {s, lc}}}`, **keine** Attribute; unbekannte Entities fehlen |
 
 `states` sendet nur der Host (Fensterprüfung vor der Abwesenheitsfolge). Jede Abfrage verbindet den Zugang bei

@@ -39,20 +39,25 @@ in `tests/core_stub.py`.
 
 ## Was nicht geprüft ist
 
-Alles gegen die Gegenstelle, **nicht** gegen ein echtes Home Assistant und nicht in einem laufenden Core.
+Die Tests laufen gegen die Gegenstelle. Zusätzlich gab es einen einmaligen, rein lesenden Lauf gegen eine echte
+Instanz (Skript nicht im Repository). Er hat die als „live bestätigt“ markierten Zeilen belegt und zwei Fehler
+aufgedeckt (siehe CHANGELOG). **Nicht** geprüft sind alle schreibenden Pfade und ein laufender Core.
 
 | Was | Woher die Form bekannt ist |
 |---|---|
-| Websocket-Anmeldung (`auth_required`, `auth`, `auth_ok`, `auth_invalid`) | alter Client des Wand-Dashboards (`ha_client.py`), läuft dort im Betrieb |
+| Websocket-Anmeldung (`auth_required`, `auth`, `auth_ok`, `auth_invalid`) | alter Client des Wand-Dashboards (`ha_client.py`), läuft dort im Betrieb; `auth_ok` live bestätigt (`auth_invalid` nicht) |
 | `subscribe_entities` mit `entity_ids`, Ereignisse `a`, `c` (`+`/`-`), `r` | alter Client und Zustandsspeicher (`ha_client.py`, `state.py`), läuft dort im Betrieb |
 | `unsubscribe_events` | alter Client |
 | `call_service` mit `target.entity_id` | alter Client |
 | `call_service` mit `return_response` für `calendar.get_events` und `todo.get_items` | alter Dienst (`service.py`), läuft dort im Betrieb |
 | `GET /api/image_proxy/<entity_id>` mit Bearer-Token | alter Dienst, läuft dort im Betrieb |
-| `history/history_during_period` (Felder, komprimierte Zeilen mit `s`, `lc`, `lu`) | **eigene Annahme** aus der Home-Assistant-Dokumentation, im alten Code nicht vorhanden |
-| `config/area_registry/list`, `config/device_registry/list`, `config/entity_registry/list` (Felder, nur Administrator) | **eigene Annahme**, im alten Code nicht vorhanden |
-| `GET /api/states/<entity_id>` (Felder `state`, `last_changed`) | **eigene Annahme** (dokumentierte REST-API), im alten Code nicht vorhanden |
-| Ganztägige Kalendertermine als reines Datum, andere als ISO-Zeit | **eigene Annahme** |
+| `history/history_during_period` (minimale Zeilen `s`, `lu`) | live bestätigt |
+| `config/area_registry/list`, `config/device_registry/list`, `config/entity_registry/list` | live bestätigt (Felder gelesen: `area_id`, `name`, `id`, `name_by_user`, `entity_id`, `original_name`, `device_id`, `platform`, `disabled_by`); Administratorpflicht **nicht** geprüft |
+| `GET /api/states/<entity_id>` und `GET /api/states` | live bestätigt (`state`, `last_changed`) |
+| Ganztägige Kalendertermine als reines Datum, andere als ISO-Zeit mit Offset | live bestätigt |
+| `call_service` mit `return_response` für `calendar.get_events` und `todo.get_items` | live bestätigt (`result.response.<entity>.events` / `.items`) |
+| `subscribe_entities`-Diffs (`c` mit `+`) | live bestätigt; `-` und `r` nur aus dem alten Client |
+| Schreibende Pfade (`call_service` für Aktionen) | **nicht geprüft, bewusst**: Home Assistant wird beim Testen nicht verändert |
 | `ModuleContext`: `aget_secret`, `aset_secret` (Löschen = leerer Text), `aget_all_settings`, `emit(cluster=True)` | Host-Plugin (`sources.py`) und Core-Quelltext 1.13 gelesen, nicht in einem laufenden Core ausprobiert |
 
 Vor dem ersten Einsatz also: einen Zugang mit **Testen** prüfen, ein Dashboard mit einer Lampe, einem Sensor und
