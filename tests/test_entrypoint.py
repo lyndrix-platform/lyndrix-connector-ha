@@ -105,7 +105,7 @@ def test_id_and_version_are_string_literals_the_installer_can_read():
     call = _manifest_call()
     literals = {kw.arg: kw.value.value for kw in call.keywords if isinstance(kw.value, ast.Constant)}
     assert literals["id"] == "lyndrix.connector.ha"
-    assert literals["version"] == "0.1.0" == VERSION
+    assert literals["version"] == "0.1.1" == VERSION
     assert literals["type"] == "PLUGIN" and literals["kind"] == "connector"
     assert literals["min_core_version"] == "1.13.0"
     assert literals["placement"] == "any" and literals["auto_enable_on_install"] is False
