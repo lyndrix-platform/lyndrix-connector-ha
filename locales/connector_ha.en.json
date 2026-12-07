@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "url": {
+      "label": "Home Assistant address",
+      "help": "Base address, e.g. https://homeassistant.example:8123"
+    },
+    "token": {
+      "label": "Long-lived access token",
+      "help": "Created in the profile of a dedicated Home Assistant user. Stored in Vault, never shown again."
+    },
+    "verify_tls": {
+      "label": "Verify the TLS certificate",
+      "help": "Turn off only for a self-signed certificate on a trusted network."
+    }
+  }
+}
